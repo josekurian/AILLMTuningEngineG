@@ -1,0 +1,20 @@
+[
+  {
+    "use_case": "Contract Clause Audit",
+    "instruction": "Identify if the contract contains a standard non-disclosure agreement (NDA) and pricing penalty clauses.",
+    "context": "Agreement section 12: Parties agree to protect proprietary information for a period of 5 years. Section 15.3: Late delivery of supplier milestones will incur a daily liquidated damage fee of 1.5% of total purchase order value.",
+    "response": "The contract contains an NDA clause (Section 12, active for 5 years) and a pricing penalty clause (Section 15.3, specifying late delivery liquidated damages of 1.5% of PO value per day)."
+  },
+  {
+    "use_case": "Supplier & Vendor Risk Assessment",
+    "instruction": "Analyze the supplier audit report and classify the onboarding risk level.",
+    "context": "Supplier audit findings: Acme Corp has valid ISO-9001 certifications. Financial analysis shows a debt-to-equity ratio of 0.25 (highly stable). However, delivery logs show a 12% lead-time delay on initial shipments.",
+    "response": "The supplier risk is classified as LOW-TO-MEDIUM. Rationale: Strong financial health (debt-to-equity 0.25) and ISO-9001 certification. The only risk factor is a minor 12% shipping delay history."
+  },
+  {
+    "use_case": "Accounts Payable Matching",
+    "instruction": "Match the invoice line items with the corresponding purchase order number.",
+    "context": "Invoice INV-9021 lists: 10x Enterprise Router (Part #ER-88) for $12,000 total. Purchase Order PO-5512 authorized: 10x Enterprise Router (Part #ER-88) at unit price $1,200 (total $12,000).",
+    "response": "INVOICE MATCH SUCCESS. Invoice INV-9021 matches Purchase Order PO-5512 line 1 exactly. Quantities (10x), Part Number (ER-88), and Total cost ($12,000) are fully aligned."
+  }
+]

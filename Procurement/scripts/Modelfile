@@ -1,0 +1,9 @@
+FROM llama3
+# Sets temperature (creativity vs determinism)
+PARAMETER temperature 0.1
+# Sets context window length
+PARAMETER num_ctx 8192
+# Sets stop tokens
+PARAMETER stop "[STEP]"
+
+SYSTEM You are a secure Oracle Procurement audit AI assistant.
