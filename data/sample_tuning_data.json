@@ -1,0 +1,17 @@
+[
+  {
+    "instruction": "Summarize the interest rate adjustment policy for credit card balances under OCI Financial guidelines.",
+    "context": "OCI Financial guidelines section 4.2 states that interest rate adjustments for variable credit card accounts must be calculated using the average daily balance method and are subject to a maximum annual ceiling of 18.5%.",
+    "response": "Under OCI Financial guidelines (section 4.2), variable credit card interest adjustments are calculated using the average daily balance method. The maximum rate adjustments are subject to an annual ceiling limit of 18.5%."
+  },
+  {
+    "instruction": "What are the rules regarding data retention for active user sessions in the European Union?",
+    "context": "Under EU General Data Privacy Regulation (GDPR) standards, active user session logs containing IP addresses or identifier tokens must be automatically deleted or anonymized within 14 days of session termination.",
+    "response": "Active session logs containing user identifiers or IP addresses in the EU must be anonymized or deleted within 14 days of session termination to comply with GDPR requirements."
+  },
+  {
+    "instruction": "Explain the policy for expense report approval thresholds for Oracle ERP managers.",
+    "context": "Oracle ERP workflow standard BPM-109 specifies that business expense reports under $5,000 require approval from immediate line managers. Reports exceeding $5,000 require secondary approval from regional vice presidents.",
+    "response": "BPM-109 guidelines state that expense reports up to $5,000 are approved by line managers. Any expense report above $5,000 requires secondary approval from regional vice presidents."
+  }
+]

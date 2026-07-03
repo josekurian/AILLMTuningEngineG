@@ -1,0 +1,19 @@
+{
+  "model_name": "Phi-3.5-mini-instruct",
+  "peft_type": "LORA",
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lora_dropout": 0.1,
+  "target_modules": [
+    "q_proj",
+    "v_proj",
+    "k_proj",
+    "o_proj"
+  ],
+  "learning_rate": 0.0003,
+  "batch_size": 2,
+  "gradient_accumulation_steps": 8,
+  "num_train_epochs": 3,
+  "weight_decay": 0.01,
+  "quantization": "4bit"
+}

@@ -1,0 +1,41 @@
+🚀 Starting LLM Hyperparameter Tuning Gateway on Port 8160...
+INFO:     Started server process [19475]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8160 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53661 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53710 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53710 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53796 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53855 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53906 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54080 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54132 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54186 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54238 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54295 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54348 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54524 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54579 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54630 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54681 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54759 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54811 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54985 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55044 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55095 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55153 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55211 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55263 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55437 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55468 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55494 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55545 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55598 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55655 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55707 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55894 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55947 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56010 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56063 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56120 - "GET /health HTTP/1.1" 200 OK
