@@ -32,3 +32,14 @@ def test_optimize_tuner():
     assert res.json()["status"] == "success"
     assert "tuning_results" in res.json()
     assert "rag_evaluation" in res.json()
+
+def test_autotune_sweep():
+    payload = {
+        "model_key": "gemma2"
+    }
+    res = client.post("/v1/tuner/autotune", json=payload)
+    assert res.status_code == 200
+    assert res.json()["status"] == "success"
+    assert "sweep" in res.json()
+    assert res.json()["sweep"]["total_trials"] == 5
+    assert "rag_evaluation" in res.json()

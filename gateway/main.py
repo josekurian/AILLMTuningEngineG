@@ -33,6 +33,9 @@ class TuningPayload(BaseModel):
     learning_rate: float
     batch_size: int
 
+class AutoTunePayload(BaseModel):
+    model_key: str
+
 @app.get("/", response_class=HTMLResponse)
 def index():
     return FileResponse(str(FRONTEND_DIR / "index.html"))
@@ -66,7 +69,6 @@ def get_config(model_key: str):
 
 @app.post("/v1/tuner/optimize")
 def optimize_hyperparameters(payload: TuningPayload):
-    # Load base model metadata
     config_path = Path(__file__).parent.parent / f"configs/{payload.model_key}.json"
     if not config_path.exists():
         raise HTTPException(status_code=404, detail="Model configuration not found")
@@ -74,7 +76,6 @@ def optimize_hyperparameters(payload: TuningPayload):
     with open(config_path) as f:
         base_config = json.load(f)
         
-    # Apply custom slider updates
     base_config["lora_r"] = payload.lora_r
     base_config["lora_alpha"] = payload.lora_alpha
     base_config["learning_rate"] = payload.learning_rate
@@ -86,5 +87,24 @@ def optimize_hyperparameters(payload: TuningPayload):
     return {
         "status": "success",
         "tuning_results": run_results,
+        "rag_evaluation": eval_results
+    }
+
+@app.post("/v1/tuner/autotune")
+def run_autotune_sweep(payload: AutoTunePayload):
+    config_path = Path(__file__).parent.parent / f"configs/{payload.model_key}.json"
+    if not config_path.exists():
+        raise HTTPException(status_code=404, detail="Model configuration not found")
+        
+    with open(config_path) as f:
+        base_config = json.load(f)
+        
+    sweep_results = tuner.run_auto_tune(base_config["model_name"])
+    best_ppl = sweep_results["best_perplexity"]
+    eval_results = evaluator.evaluate_rag(best_ppl)
+    
+    return {
+        "status": "success",
+        "sweep": sweep_results,
         "rag_evaluation": eval_results
     }

@@ -58,6 +58,7 @@
             padding: 2rem;
             backdrop-filter: blur(16px);
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            margin-bottom: 2rem;
         }
         .form-group {
             margin-bottom: 1.5rem;
@@ -107,13 +108,26 @@
             cursor: pointer;
             transition: transform 0.2s, box-shadow 0.2s;
             box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            margin-bottom: 1rem;
+        }
+        .btn-autotune {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--accent-glow);
+            background: transparent;
+            color: var(--accent-glow);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-autotune:hover {
+            background: rgba(16, 185, 129, 0.1);
         }
         .btn-tune:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
-        }
-        .btn-tune:active {
-            transform: translateY(0);
         }
         .results-container {
             display: flex;
@@ -160,6 +174,32 @@
             color: #34d399;
             border: 1px solid var(--border-color);
             margin-top: 1.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .badge-optimal {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-glow);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
         }
     </style>
 </head>
@@ -212,7 +252,8 @@
                 </select>
             </div>
             
-            <button class="btn-tune" onclick="runTuning()">Start Optimization Run</button>
+            <button class="btn-tune" onclick="runTuning()">Start Single Trial</button>
+            <button class="btn-autotune" onclick="runAutoTune()">Run Auto-Tune Grid Sweep</button>
             
             <div id="configJson" class="config-preview">Loading config...</div>
         </div>
@@ -246,6 +287,23 @@
                     <canvas id="lossChart"></canvas>
                 </div>
             </div>
+            
+            <div class="panel" id="trialsPanel" style="display: none;">
+                <h2 style="margin-bottom: 1.5rem; font-weight: 600;">Bayesian Search Grid Results</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Trial</th>
+                            <th>LoRA Rank</th>
+                            <th>Alpha</th>
+                            <th>Learning Rate</th>
+                            <th>Perplexity</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trialsTableBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
     
@@ -253,7 +311,6 @@
         let myChart = null;
 
         async function init() {
-            // Load list of models
             const res = await fetch('/v1/models');
             const models = await res.json();
             const select = document.getElementById('modelSelect');
@@ -310,13 +367,11 @@
             
             const data = await res.json();
             
-            // Update metrics
             document.getElementById('metricPpl').textContent = data.tuning_results.final_perplexity;
             document.getElementById('metricFaith').textContent = (data.rag_evaluation.faithfulness * 100).toFixed(0) + '%';
             document.getElementById('metricRel').textContent = (data.rag_evaluation.answer_relevance * 100).toFixed(0) + '%';
             document.getElementById('metricRecall').textContent = (data.rag_evaluation.context_recall * 100).toFixed(0) + '%';
             
-            // Plot chart
             const labels = data.tuning_results.loss_history.map(item => 'Step ' + item.step);
             const lossData = data.tuning_results.loss_history.map(item => item.loss);
             
@@ -343,20 +398,63 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     scales: {
-                        y: {
-                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
-                            ticks: { color: '#9ca3af' }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#9ca3af' }
-                        }
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#9ca3af' } },
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
                     },
-                    plugins: {
-                        legend: { display: false }
-                    }
+                    plugins: { legend: { display: false } }
                 }
             });
+        }
+
+        async function runAutoTune() {
+            const modelKey = document.getElementById('modelSelect').value;
+            const res = await fetch('/v1/tuner/autotune', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model_key: modelKey })
+            });
+            
+            const data = await res.json();
+            
+            document.getElementById('metricPpl').textContent = data.sweep.best_perplexity;
+            document.getElementById('metricFaith').textContent = (data.rag_evaluation.faithfulness * 100).toFixed(0) + '%';
+            document.getElementById('metricRel').textContent = (data.rag_evaluation.answer_relevance * 100).toFixed(0) + '%';
+            document.getElementById('metricRecall').textContent = (data.rag_evaluation.context_recall * 100).toFixed(0) + '%';
+            
+            // Build trials table
+            const tbody = document.getElementById('trialsTableBody');
+            tbody.innerHTML = '';
+            
+            data.sweep.trials_history.forEach(t => {
+                const tr = document.createElement('tr');
+                const isOptimal = t.perplexity === data.sweep.best_perplexity;
+                
+                tr.innerHTML = `
+                    <td>${t.trial}</td>
+                    <td>${t.hyperparameters.lora_r}</td>
+                    <td>${t.hyperparameters.lora_alpha}</td>
+                    <td>${t.hyperparameters.learning_rate.toFixed(5)}</td>
+                    <td style="font-weight: 700; color: ${isOptimal ? '#10b981' : '#f3f4f6'}">${t.perplexity} ${isOptimal ? '<span class="badge-optimal">Optimal</span>' : ''}</td>
+                    <td style="color: #10b981;">${t.status}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            document.getElementById('trialsPanel').style.display = 'block';
+            
+            // Set input values to optimal
+            const opt = data.sweep.optimal_hyperparameters;
+            document.getElementById('lrInput').value = opt.learning_rate;
+            document.getElementById('rankInput').value = opt.lora_r;
+            document.getElementById('alphaInput').value = opt.lora_alpha;
+            document.getElementById('batchSelect').value = opt.batch_size;
+            
+            updateVal('lr');
+            updateVal('rank');
+            updateVal('alpha');
+            
+            // Re-render chart with standard optimized curve
+            await runTuning();
         }
 
         init();
