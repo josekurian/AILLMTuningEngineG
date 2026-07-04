@@ -1,0 +1,9 @@
+[
+  {
+    "text": "Invoice total $12,000 with 10% VAT",
+    "extracted": {
+      "total": 12000.0,
+      "vat": 1200.0
+    }
+  }
+]

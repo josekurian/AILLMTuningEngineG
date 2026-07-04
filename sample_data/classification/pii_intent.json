@@ -1,0 +1,12 @@
+[
+  {
+    "input": "SSN of employee is 999-12-3456",
+    "has_pii": true,
+    "type": "SSN"
+  },
+  {
+    "input": "Manager salary is $150,000",
+    "has_pii": true,
+    "type": "SALARY"
+  }
+]

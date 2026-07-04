@@ -1,0 +1,17 @@
+[
+  {
+    "input": "Create invoice from PO PO-5512",
+    "class": "INVOICE_GENERATION",
+    "module": "ERP_AP"
+  },
+  {
+    "input": "Search for supplier risk profile for Acme Corp",
+    "class": "SUPPLIER_AUDIT",
+    "module": "ERP_PO"
+  },
+  {
+    "input": "Validate contract SLA penalties",
+    "class": "CONTRACT_VALIDATION",
+    "module": "ERP_PO"
+  }
+]
