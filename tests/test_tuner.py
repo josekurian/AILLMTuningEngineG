@@ -12,7 +12,7 @@ def test_health():
 def test_list_models():
     res = client.get("/v1/models")
     assert res.status_code == 200
-    assert len(res.json()) == 5
+    assert len(res.json()) == 6
 
 def test_get_config():
     res = client.get("/v1/models/config/gemma2")
@@ -43,3 +43,20 @@ def test_autotune_sweep():
     assert "sweep" in res.json()
     assert res.json()["sweep"]["total_trials"] == 5
     assert "rag_evaluation" in res.json()
+
+def test_procurement_dataset():
+    res = client.get("/v1/procurement/dataset")
+    assert res.status_code == 200
+    assert len(res.json()) == 3
+
+def test_generate_modelfile():
+    payload = {
+        "base_model": "llama3",
+        "temperature": 0.1,
+        "num_ctx": 4096,
+        "system_prompt": "Test System Prompt"
+    }
+    res = client.post("/v1/procurement/modelfile/generate", json=payload)
+    assert res.status_code == 200
+    assert res.json()["status"] == "generated"
+    assert "modelfile_content" in res.json()

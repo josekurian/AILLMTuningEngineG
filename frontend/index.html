@@ -70,7 +70,7 @@
             font-size: 0.95rem;
             color: var(--text-muted);
         }
-        select, input[type="range"], input[type="number"] {
+        select, input[type="range"], input[type="number"], textarea {
             width: 100%;
             padding: 0.8rem;
             border-radius: 8px;
@@ -81,7 +81,11 @@
             outline: none;
             transition: all 0.3s ease;
         }
-        select:focus {
+        textarea {
+            resize: vertical;
+            height: 100px;
+        }
+        select:focus, textarea:focus {
             border-color: var(--primary-glow);
             box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
         }
@@ -210,52 +214,64 @@
     </div>
     
     <div class="container">
-        <div class="panel">
-            <h2 style="margin-bottom: 1.5rem; font-weight: 600;">Tuning Parameters</h2>
-            
-            <div class="form-group">
-                <label for="modelSelect">Target LLM Model</label>
-                <select id="modelSelect" onchange="loadPreset()"></select>
-            </div>
-            
-            <div class="form-group">
-                <label for="lrInput">Learning Rate</label>
-                <div class="slider-container">
-                    <input type="range" id="lrInput" min="0.00005" max="0.0005" step="0.00005" oninput="updateVal('lr')">
-                    <span id="lrVal" class="slider-val"></span>
+        <div>
+            <div class="panel">
+                <h2 style="margin-bottom: 1.5rem; font-weight: 600;">Tuning Parameters</h2>
+                
+                <div class="form-group">
+                    <label for="modelSelect">Target LLM Model</label>
+                    <select id="modelSelect" onchange="loadPreset()"></select>
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="rankInput">LoRA Rank (r)</label>
-                <div class="slider-container">
-                    <input type="range" id="rankInput" min="8" max="64" step="8" oninput="updateVal('rank')">
-                    <span id="rankVal" class="slider-val"></span>
+                
+                <div class="form-group">
+                    <label for="lrInput">Learning Rate</label>
+                    <div class="slider-container">
+                        <input type="range" id="lrInput" min="0.00005" max="0.0005" step="0.00005" oninput="updateVal('lr')">
+                        <span id="lrVal" class="slider-val"></span>
+                    </div>
                 </div>
-            </div>
-            
-            <div class="form-group">
-                <label for="alphaInput">LoRA Alpha (α)</label>
-                <div class="slider-container">
-                    <input type="range" id="alphaInput" min="16" max="128" step="16" oninput="updateVal('alpha')">
-                    <span id="alphaVal" class="slider-val"></span>
+                
+                <div class="form-group">
+                    <label for="rankInput">LoRA Rank (r)</label>
+                    <div class="slider-container">
+                        <input type="range" id="rankInput" min="8" max="64" step="8" oninput="updateVal('rank')">
+                        <span id="rankVal" class="slider-val"></span>
+                    </div>
                 </div>
+                
+                <div class="form-group">
+                    <label for="alphaInput">LoRA Alpha (α)</label>
+                    <div class="slider-container">
+                        <input type="range" id="alphaInput" min="16" max="128" step="16" oninput="updateVal('alpha')">
+                        <span id="alphaVal" class="slider-val"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="batchSelect">Batch Size</label>
+                    <select id="batchSelect">
+                        <option value="2">2</option>
+                        <option value="4" selected>4</option>
+                        <option value="8">8</option>
+                        <option value="16">16</option>
+                    </select>
+                </div>
+                
+                <button class="btn-tune" onclick="runTuning()">Start Single Trial</button>
+                <button class="btn-autotune" onclick="runAutoTune()">Run Auto-Tune Grid Sweep</button>
+                
+                <div id="configJson" class="config-preview">Loading config...</div>
             </div>
-            
-            <div class="form-group">
-                <label for="batchSelect">Batch Size</label>
-                <select id="batchSelect">
-                    <option value="2">2</option>
-                    <option value="4" selected>4</option>
-                    <option value="8">8</option>
-                    <option value="16">16</option>
-                </select>
+
+            <div class="panel" id="ollamaPanel" style="display: none;">
+                <h2 style="margin-bottom: 1.5rem; font-weight: 600;">Ollama Modelfile Builder</h2>
+                <div class="form-group">
+                    <label for="ollamaPrompt">System Prompt</label>
+                    <textarea id="ollamaPrompt">You are a secure local Oracle Procurement auditor. Verify contracts and AP matches.</textarea>
+                </div>
+                <button class="btn-tune" onclick="generateModelfile()">Generate Modelfile</button>
+                <div id="modelfileContent" class="config-preview">Modelfile not generated.</div>
             </div>
-            
-            <button class="btn-tune" onclick="runTuning()">Start Single Trial</button>
-            <button class="btn-autotune" onclick="runAutoTune()">Run Auto-Tune Grid Sweep</button>
-            
-            <div id="configJson" class="config-preview">Loading config...</div>
         </div>
         
         <div class="results-container">
@@ -338,6 +354,13 @@
             updateVal('alpha');
             
             document.getElementById('configJson').textContent = JSON.stringify(config, null, 2);
+
+            // Show or hide Ollama Modelfile Builder
+            if (key === 'ollama_procure') {
+                document.getElementById('ollamaPanel').style.display = 'block';
+            } else {
+                document.getElementById('ollamaPanel').style.display = 'none';
+            }
         }
 
         function updateVal(type) {
@@ -421,7 +444,6 @@
             document.getElementById('metricRel').textContent = (data.rag_evaluation.answer_relevance * 100).toFixed(0) + '%';
             document.getElementById('metricRecall').textContent = (data.rag_evaluation.context_recall * 100).toFixed(0) + '%';
             
-            // Build trials table
             const tbody = document.getElementById('trialsTableBody');
             tbody.innerHTML = '';
             
@@ -442,7 +464,6 @@
             
             document.getElementById('trialsPanel').style.display = 'block';
             
-            // Set input values to optimal
             const opt = data.sweep.optimal_hyperparameters;
             document.getElementById('lrInput').value = opt.learning_rate;
             document.getElementById('rankInput').value = opt.lora_r;
@@ -453,8 +474,25 @@
             updateVal('rank');
             updateVal('alpha');
             
-            // Re-render chart with standard optimized curve
             await runTuning();
+        }
+
+        async function generateModelfile() {
+            const body = {
+                base_model: "llama3",
+                temperature: 0.1,
+                num_ctx: 8192,
+                system_prompt: document.getElementById('ollamaPrompt').value
+            };
+            
+            const res = await fetch('/v1/procurement/modelfile/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            
+            const data = await res.json();
+            document.getElementById('modelfileContent').textContent = data.modelfile_content;
         }
 
         init();
