@@ -1,0 +1,14 @@
+[
+  {
+    "invoice_id": "INV-3001",
+    "po_reference": "PO-5512",
+    "amount": 12000.0,
+    "items": [
+      {
+        "part_no": "ER-88",
+        "qty": 10,
+        "unit_price": 1200.0
+      }
+    ]
+  }
+]

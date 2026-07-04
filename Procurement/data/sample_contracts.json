@@ -1,0 +1,14 @@
+[
+  {
+    "clause_id": "NDA-101",
+    "type": "Non-Disclosure Agreement",
+    "text": "Proprietary information shared hereunder shall remain confidential for a duration of 5 years following termination of the agreement.",
+    "standard_compliant": true
+  },
+  {
+    "clause_id": "PEN-202",
+    "type": "Late Delivery Penalty",
+    "text": "Late delivery of supplier materials shall incur a penalty of $500 per business day, capped at 10% of total order value.",
+    "standard_compliant": true
+  }
+]

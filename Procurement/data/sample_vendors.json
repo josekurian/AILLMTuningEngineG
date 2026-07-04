@@ -1,0 +1,11 @@
+[
+  {
+    "vendor_id": "VEND-881",
+    "name": "Acme Global Systems",
+    "risk_rating": "Low",
+    "financials": {
+      "debt_to_equity": 0.25,
+      "solvency_ratio": 1.45
+    }
+  }
+]
